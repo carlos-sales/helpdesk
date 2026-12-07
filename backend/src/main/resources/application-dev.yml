@@ -1,0 +1,6 @@
+spring:
+  docker:
+    compose:
+      file: ../infra/docker-compose.yml
+  flyway:
+    locations: classpath:db/migration,classpath:db/dev

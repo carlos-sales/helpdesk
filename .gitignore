@@ -1,0 +1,14 @@
+# segredos
+.env
+
+# IDEs
+.idea/
+.vscode/*
+!.vscode/launch.json
+
+# sistema
+.DS_Store
+
+# builds
+node_modules/
+target/

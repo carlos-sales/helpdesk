@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: hd-postgres
+    environment:
+      POSTGRES_DB: helpdesk
+      POSTGRES_USER: helpdesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U helpdesk"]
+      interval: 5s
+
+  storage:
+    image: chrislusf/seaweedfs
+    container_name: hd-storage
+    command: server -dir=/data -s3
+    ports: ["8333:8333", "8888:8888"]
+    volumes: [storagedata:/data]
+
+  mailpit:
+    image: axllent/mailpit
+    container_name: hd-mailpit
+    ports: ["1025:1025", "8025:8025"] 
+
+volumes:
+  pgdata:
+  storagedata:
