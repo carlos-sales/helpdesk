@@ -6,7 +6,7 @@
 -- Calendário de horário comercial. Política sem calendário = 24x7.
 -- ---------------------------------------------------------------------
 CREATE TABLE business_calendar (
-    id              UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    id              UUID         PRIMARY KEY DEFAULT uuidv7(),
     organization_id UUID         NOT NULL REFERENCES organization (id),
     name            VARCHAR(80)  NOT NULL,
     timezone        VARCHAR(60)  NOT NULL DEFAULT 'America/Sao_Paulo',
@@ -17,7 +17,7 @@ CREATE TABLE business_calendar (
 
 -- weekday segue java.time.DayOfWeek: 1 = segunda ... 7 = domingo
 CREATE TABLE business_hours (
-    id          UUID     PRIMARY KEY DEFAULT gen_random_uuid(),
+    id          UUID     PRIMARY KEY DEFAULT uuidv7(),
     calendar_id UUID     NOT NULL REFERENCES business_calendar (id) ON DELETE CASCADE,
     weekday     SMALLINT NOT NULL,
     start_time  TIME     NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE business_hours (
 );
 
 CREATE TABLE holiday (
-    id          UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    id          UUID         PRIMARY KEY DEFAULT uuidv7(),
     calendar_id UUID         NOT NULL REFERENCES business_calendar (id) ON DELETE CASCADE,
     holiday_date DATE        NOT NULL,
     description VARCHAR(120) NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE holiday (
 -- Política de SLA e metas por prioridade
 -- ---------------------------------------------------------------------
 CREATE TABLE sla_policy (
-    id              UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    id              UUID         PRIMARY KEY DEFAULT uuidv7(),
     organization_id UUID         NOT NULL REFERENCES organization (id),
     name            VARCHAR(80)  NOT NULL,
     description     VARCHAR(255),
@@ -54,7 +54,7 @@ CREATE TABLE sla_policy (
 CREATE UNIQUE INDEX uk_sla_policy_default ON sla_policy (organization_id) WHERE is_default;
 
 CREATE TABLE sla_target (
-    id                     UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    id                     UUID        PRIMARY KEY DEFAULT uuidv7(),
     sla_policy_id          UUID        NOT NULL REFERENCES sla_policy (id) ON DELETE CASCADE,
     priority               VARCHAR(10) NOT NULL,
     first_response_minutes INTEGER     NOT NULL,
@@ -71,7 +71,7 @@ CREATE TABLE sla_target (
 -- sla_policy_id / default_team_id NULL => herda do pai.
 -- ---------------------------------------------------------------------
 CREATE TABLE category (
-    id              UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    id              UUID         PRIMARY KEY DEFAULT uuidv7(),
     organization_id UUID         NOT NULL REFERENCES organization (id),
     parent_id       UUID         REFERENCES category (id),
     name            VARCHAR(80)  NOT NULL,

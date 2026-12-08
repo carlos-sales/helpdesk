@@ -1,8 +1,8 @@
 -- =====================================================================
 -- V1 - Identidade, organizações (tenants), usuários, papéis e permissões
--- PostgreSQL 16+ | executado pelo Flyway
+-- PostgreSQL 18+ (usa uuidv7()) | executado pelo Flyway
 -- Convenções:
---   * PK UUID (evita IDs sequenciais adivinháveis em URLs - mitigação de IDOR)
+--   * PK UUID v7 (ADR-0002): não adivinhável (mitiga IDOR) e ordenada no tempo (índice sem fragmentar)
 --   * datas sempre TIMESTAMPTZ (UTC no banco, fuso só na apresentação)
 --   * nomes em inglês e snake_case; Hibernate mapeia para camelCase
 -- =====================================================================
@@ -11,7 +11,7 @@
 -- Organização (tenant). Todo dado de negócio pertence a uma organização.
 -- ---------------------------------------------------------------------
 CREATE TABLE organization (
-    id                  UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    id                  UUID         PRIMARY KEY DEFAULT uuidv7(),
     name                VARCHAR(120) NOT NULL,
     slug                VARCHAR(60)  NOT NULL,
     ticket_prefix       VARCHAR(10)  NOT NULL DEFAULT 'HD',
@@ -30,7 +30,7 @@ CREATE TABLE organization (
 -- password_hash guarda o formato do DelegatingPasswordEncoder: {bcrypt}$2a$...
 -- ---------------------------------------------------------------------
 CREATE TABLE app_user (
-    id                    UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    id                    UUID         PRIMARY KEY DEFAULT uuidv7(),
     organization_id       UUID         NOT NULL REFERENCES organization (id),
     name                  VARCHAR(120) NOT NULL,
     email                 VARCHAR(254) NOT NULL,
@@ -70,7 +70,7 @@ CREATE TABLE permission (
 -- Papel (perfil) por organização. is_system = papel padrão que não pode ser apagado.
 -- ---------------------------------------------------------------------
 CREATE TABLE role (
-    id              UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    id              UUID         PRIMARY KEY DEFAULT uuidv7(),
     organization_id UUID         NOT NULL REFERENCES organization (id),
     name            VARCHAR(60)  NOT NULL,
     description     VARCHAR(255),
@@ -113,7 +113,7 @@ CREATE TABLE user_permission (
 -- family_id agrupa a cadeia de rotação; reuso de token revogado => revoga a família.
 -- ---------------------------------------------------------------------
 CREATE TABLE refresh_token (
-    id             UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    id             UUID         PRIMARY KEY DEFAULT uuidv7(),
     user_id        UUID         NOT NULL REFERENCES app_user (id) ON DELETE CASCADE,
     token_hash     CHAR(64)     NOT NULL,
     family_id      UUID         NOT NULL,
@@ -129,7 +129,7 @@ CREATE INDEX ix_refresh_token_user ON refresh_token (user_id) WHERE revoked_at I
 CREATE INDEX ix_refresh_token_family ON refresh_token (family_id);
 
 CREATE TABLE password_reset_token (
-    id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    id         UUID        PRIMARY KEY DEFAULT uuidv7(),
     user_id    UUID        NOT NULL REFERENCES app_user (id) ON DELETE CASCADE,
     token_hash CHAR(64)    NOT NULL,
     expires_at TIMESTAMPTZ NOT NULL,
@@ -143,7 +143,7 @@ CREATE INDEX ix_password_reset_user ON password_reset_token (user_id);
 -- Equipes de atendimento
 -- ---------------------------------------------------------------------
 CREATE TABLE team (
-    id              UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    id              UUID         PRIMARY KEY DEFAULT uuidv7(),
     organization_id UUID         NOT NULL REFERENCES organization (id),
     name            VARCHAR(80)  NOT NULL,
     description     VARCHAR(255),
