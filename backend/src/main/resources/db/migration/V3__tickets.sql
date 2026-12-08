@@ -11,7 +11,7 @@
 --  depois não altera prazos de chamados já abertos.
 -- ---------------------------------------------------------------------
 CREATE TABLE ticket (
-    id                       UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    id                       UUID         PRIMARY KEY DEFAULT uuidv7(),
     organization_id          UUID         NOT NULL REFERENCES organization (id),
     number                   BIGINT       NOT NULL,
     title                    VARCHAR(200) NOT NULL,
@@ -88,7 +88,7 @@ CREATE INDEX ix_ticket_watcher_user ON ticket_watcher (user_id);
 -- Interações. INTERNAL = nota interna, nunca retornada ao solicitante.
 -- ---------------------------------------------------------------------
 CREATE TABLE ticket_comment (
-    id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    id         UUID        PRIMARY KEY DEFAULT uuidv7(),
     ticket_id  UUID        NOT NULL REFERENCES ticket (id) ON DELETE CASCADE,
     author_id  UUID        NOT NULL REFERENCES app_user (id),
     body       TEXT        NOT NULL,
@@ -107,7 +107,7 @@ CREATE INDEX ix_ticket_comment_ticket ON ticket_comment (ticket_id, created_at);
 -- nunca derivada do nome enviado pelo usuário (evita path traversal).
 -- ---------------------------------------------------------------------
 CREATE TABLE attachment (
-    id                UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    id                UUID         PRIMARY KEY DEFAULT uuidv7(),
     organization_id   UUID         NOT NULL REFERENCES organization (id),
     ticket_id         UUID         NOT NULL REFERENCES ticket (id) ON DELETE CASCADE,
     comment_id        UUID         REFERENCES ticket_comment (id) ON DELETE SET NULL,

@@ -45,7 +45,7 @@ CREATE TABLE notification_preference (
 -- dedup_key evita e-mail duplicado para o mesmo evento e destinatário.
 -- ---------------------------------------------------------------------
 CREATE TABLE email_outbox (
-    id              UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    id              UUID         PRIMARY KEY DEFAULT uuidv7(),
     organization_id UUID         NOT NULL REFERENCES organization (id),
     ticket_id       UUID         REFERENCES ticket (id) ON DELETE SET NULL,
     recipient_id    UUID         REFERENCES app_user (id) ON DELETE SET NULL,
