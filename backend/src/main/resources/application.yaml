@@ -21,3 +21,9 @@ management:
     web:
       exposure:
         include: health          # exposição do endpoint de health check, para monitoramento da aplicação
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
