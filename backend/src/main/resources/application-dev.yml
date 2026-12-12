@@ -2,5 +2,19 @@ spring:
   docker:
     compose:
       file: ../infra/docker-compose.yml
+  datasource:
+    url: jdbc:postgresql://localhost:5432/helpdesk
+    username: helpdesk
+    password: ${POSTGRES_PASSWORD:helpdesk_dev}
   flyway:
-    locations: classpath:db/migration,classpath:db/dev
+    locations: classpath:db/migration,classpath:db/dev   # inclui o seed de demonstração
+
+logging:
+  level:
+    org.hibernate.SQL: debug     # mostra no log todo SQL que o Hibernate gera
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
