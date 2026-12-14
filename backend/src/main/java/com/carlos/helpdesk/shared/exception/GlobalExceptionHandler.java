@@ -4,6 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
+
+import org.slf4j.MDC;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -16,6 +18,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import com.carlos.helpdesk.shared.web.RequestIdFilter;
 
 @Slf4j // Lombok cria um campo log para a classe, permitindo registrar mensagens de log sem precisar criar manualmente um logger
 @RestControllerAdvice // Anotação que indica que a classe é um "advice" global para controladores REST, permitindo capturar e tratar exceções lançadas pelos controladores
@@ -49,6 +53,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR, "Ocorreu um erro inesperado. Tente novamente mais tarde.");
         problem.setTitle("Erro interno");
+        problem.setProperty("requestId", MDC.get(RequestIdFilter.MDC_KEY));
         return problem;
     }
 

@@ -27,3 +27,7 @@ springdoc:
     enabled: false
   swagger-ui:
     enabled: false
+
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "
