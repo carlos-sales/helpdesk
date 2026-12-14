@@ -1,0 +1,71 @@
+package com.carlos.helpdesk.shared.exception;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+@Slf4j // Lombok cria um campo log para a classe, permitindo registrar mensagens de log sem precisar criar manualmente um logger
+@RestControllerAdvice // Anotação que indica que a classe é um "advice" global para controladores REST, permitindo capturar e tratar exceções lançadas pelos controladores
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    @ExceptionHandler(NotFoundException.class) // "Quando escapar uma NotFoundException, use este método"
+    ProblemDetail handleNotFound(NotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Recurso não encontrado");
+        return problem;
+    }
+
+    @ExceptionHandler(BusinessRuleException.class)
+    ProblemDetail handleBusinessRule(BusinessRuleException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
+        problem.setTitle("Regra de negócio violada");
+        return problem;
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class) // Erro que o @Version do AppUser gera quando duas pessoas salvam o mesmo registro ao mesmo tempo.
+    ProblemDetail handleOptimisticLock(ObjectOptimisticLockingFailureException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, "O registro foi alterado por outra pessoa. Recarregue e tente novamente.");
+        problem.setTitle("Conflito de edição");
+        return problem;
+    }
+
+    @ExceptionHandler(Exception.class) // Captura qualquer exceção que não tenha sido tratada por outros métodos
+    ProblemDetail handleUnexpected(Exception ex) {
+        log.error("Erro inesperado", ex);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR, "Ocorreu um erro inesperado. Tente novamente mais tarde.");
+        problem.setTitle("Erro interno");
+        return problem;
+    }
+
+    @Override // Quando um DTO com @NotBlank ou @Email chega inválido, o Spring lança MethodArgumentNotValidException. O padrão já gera um ProblemDetail, mas sem dizer qual campo errou. Este método acrescenta a propriedade errors com campo e mensagem
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+
+        Map<String, String> errors = new LinkedHashMap<>();
+        for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
+            errors.putIfAbsent(fieldError.getField(),
+                    Objects.requireNonNullElse(fieldError.getDefaultMessage(), "valor inválido"));
+        }
+
+        ProblemDetail problem = ex.getBody();
+        problem.setTitle("Dados inválidos");
+        problem.setDetail("Um ou mais campos estão inválidos.");
+        problem.setProperty("errors", errors);
+        return handleExceptionInternal(ex, problem, headers, status, request);
+    }
+}
