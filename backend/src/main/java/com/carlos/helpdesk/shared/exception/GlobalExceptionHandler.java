@@ -60,9 +60,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    @Override // Quando um DTO com @NotBlank ou @Email chega inválido, o Spring lança MethodArgumentNotValidException. O
+    // Quando um DTO com @NotBlank ou @Email chega inválido, o Spring lança MethodArgumentNotValidException. O
     // padrão já gera um ProblemDetail, mas sem dizer qual campo errou. Este método acrescenta a propriedade
     // errors com campo e mensagem
+    @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
 
