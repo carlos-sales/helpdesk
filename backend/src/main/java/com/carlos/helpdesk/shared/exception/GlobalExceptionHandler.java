@@ -1,10 +1,10 @@
 package com.carlos.helpdesk.shared.exception;
 
+import com.carlos.helpdesk.shared.web.RequestIdFilter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
-
 import org.slf4j.MDC;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -19,10 +19,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-import com.carlos.helpdesk.shared.web.RequestIdFilter;
-
-@Slf4j // Lombok cria um campo log para a classe, permitindo registrar mensagens de log sem precisar criar manualmente um logger
-@RestControllerAdvice // Anotação que indica que a classe é um "advice" global para controladores REST, permitindo capturar e tratar exceções lançadas pelos controladores
+@Slf4j // Lombok cria um campo log para a classe, permitindo registrar mensagens de log sem precisar criar manualmente
+// um logger
+@RestControllerAdvice // Anotação que indica que a classe é um "advice" global para controladores REST, permitindo
+// capturar e tratar exceções lançadas pelos controladores
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(NotFoundException.class) // "Quando escapar uma NotFoundException, use este método"
@@ -39,7 +39,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(ObjectOptimisticLockingFailureException.class) // Erro que o @Version do AppUser gera quando duas pessoas salvam o mesmo registro ao mesmo tempo.
+    @ExceptionHandler(
+            ObjectOptimisticLockingFailureException
+                    .class) // Erro que o @Version do AppUser gera quando duas pessoas salvam o mesmo registro ao mesmo
+    // tempo.
     ProblemDetail handleOptimisticLock(ObjectOptimisticLockingFailureException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT, "O registro foi alterado por outra pessoa. Recarregue e tente novamente.");
@@ -57,13 +60,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    @Override // Quando um DTO com @NotBlank ou @Email chega inválido, o Spring lança MethodArgumentNotValidException. O padrão já gera um ProblemDetail, mas sem dizer qual campo errou. Este método acrescenta a propriedade errors com campo e mensagem
+    @Override // Quando um DTO com @NotBlank ou @Email chega inválido, o Spring lança MethodArgumentNotValidException. O
+    // padrão já gera um ProblemDetail, mas sem dizer qual campo errou. Este método acrescenta a propriedade
+    // errors com campo e mensagem
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
 
         Map<String, String> errors = new LinkedHashMap<>();
         for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
-            errors.putIfAbsent(fieldError.getField(),
+            errors.putIfAbsent(
+                    fieldError.getField(),
                     Objects.requireNonNullElse(fieldError.getDefaultMessage(), "valor inválido"));
         }
 
