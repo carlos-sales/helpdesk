@@ -30,10 +30,10 @@ public class RequestIdFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         String requestId = resolveRequestId(request.getHeader(HEADER));
-        MDC.put(
-                MDC_KEY,
-                requestId); // Coloca o requestId no MDC, que é um mapa de contexto do SLF4J. Qualquer log feito na
+
+        // Coloca o requestId no MDC, que é um mapa de contexto do SLF4J. Qualquer log feito na
         // thread atual terá o requestId disponível para ser incluído no log pattern
+        MDC.put(MDC_KEY, requestId);
         response.setHeader(HEADER, requestId);
         long start = System.nanoTime();
 
@@ -46,10 +46,10 @@ public class RequestIdFilter extends OncePerRequestFilter {
                 long ms = (System.nanoTime() - start) / 1_000_000;
                 log.info("{} {} -> {} ({} ms)", request.getMethod(), request.getRequestURI(), response.getStatus(), ms);
             }
-            MDC.remove(
-                    MDC_KEY); // Remove o requestId do MDC após a requisição ser processada. Se o ID não fosse removido,
+            // Remove o requestId do MDC após a requisição ser processada. Se o ID não fosse removido,
             // a requisição seguinte herdaria o ID errado. O finally garante a remoção mesmo se der
             // exceção.
+            MDC.remove(MDC_KEY);
         }
     }
 

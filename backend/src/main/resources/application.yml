@@ -2,19 +2,19 @@ spring:
   application:
     name: helpdesk
   jpa:
-    open-in-view: false          # false - toda consulta precisa ser feita dentro de uma transação, evitando o problema de LazyInitializationException
+    open-in-view: false          # false - toda consulta precisa ser feita dentro de uma transação. O erro aparece quando uma consulta escapa da transação
     hibernate:
       ddl-auto: validate         # Hibernate valida se o schema do banco de dados está de acordo com as entidades mapeadas, evitando que a aplicação rode com um schema diferente do esperado
   mvc:
     problemdetails:
-      enabled: true              # erros no padrão RFC 7807, com detalhes do erro, para facilitar o debug e a identificação do problema
+      enabled: true              # erros no padrão RFC 9457, com detalhes do erro, para facilitar o debug e a identificação do problema
   data:
     web:
       pageable:
         max-page-size: 100       # limita o?size= das listas paginadas
   web:
     error:
-      include-stacktrace: never    # evita o rastro do erro no log, que pode conter informações sensíveis
+      include-stacktrace: never    # tira o rastro da resposta HTTP.
 
 management:
   endpoints:

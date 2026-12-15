@@ -13,5 +13,10 @@
 node_modules/
 target/
 
+backend/run.log
+backend/HELP.md
+get-docker.sh
+
 00-comandos-uteis.md
 00-info-uteis.md
+*.log

@@ -1,4 +1,4 @@
-# ADR-0002: Chaves primárias UUID v7
+# ADR-002: Chaves primárias UUID v7
 
 - Status: Aceita
 - Data: 2026-12-08
