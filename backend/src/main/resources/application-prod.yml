@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+
+logging:
+  structured:
+    format:
+      console: ecs               # logs em JSON, que o provedor consegue pesquisar
+  pattern:
+    correlation: "[%X{requestId:-}] "
