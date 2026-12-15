@@ -72,8 +72,7 @@ class GlobalExceptionHandlerTest {
         mvc.perform(get("/test-errors/boom"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath(
-                        // $.detail é o campo "detail" da resposta. Garante que um detalhe interno nunca vaza num erro 500.
-                        "$.detail", not(containsString("secreto"))))
+                        "$.detail", not(containsString("secreto")))) // detail é o campo "detail" da resposta. Garante que um detalhe interno nunca vaza num erro 500.
                 .andExpect(jsonPath("$.requestId").exists());
     }
 
