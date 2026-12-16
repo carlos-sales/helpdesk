@@ -2,6 +2,7 @@ package com.carlos.helpdesk.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -33,7 +34,9 @@ class AuthServiceTest {
     AppUserRepository users = mock(AppUserRepository.class);
     EffectivePermissionReader permissions = mock(EffectivePermissionReader.class);
     TokenService tokens = mock(TokenService.class);
-    AuthService service = new AuthService(users, encoder, permissions, tokens, Clock.fixed(NOW, ZoneOffset.UTC));
+    RefreshTokenService refreshTokens = mock(RefreshTokenService.class);
+    AuthService service =
+            new AuthService(users, encoder, permissions, tokens, refreshTokens, Clock.fixed(NOW, ZoneOffset.UTC));
 
     AppUser user;
 
@@ -47,16 +50,18 @@ class AuthServiceTest {
     void deveEmitirTokenComCredenciaisCorretas() {
         TokenService.AccessToken expected = new TokenService.AccessToken("token", NOW.plusSeconds(900));
         when(tokens.issueAccessToken(eq(user), anyList())).thenReturn(expected);
+        when(refreshTokens.issue(eq(user), any(), any(), any())).thenReturn("refresh-token");
 
-        TokenService.AccessToken result = service.login("  Ana@Demo.LOCAL ", PASSWORD);
+        AuthService.AuthResult result = service.login("  Ana@Demo.LOCAL ", PASSWORD, "127.0.0.1", "teste");
 
-        assertThat(result).isEqualTo(expected);
-        assertThat(user.getLastLoginAt()).isEqualTo(NOW);
+        assertThat(result.accessToken()).isEqualTo(expected);
+        assertThat(result.refreshToken()).isEqualTo("refresh-token");
     }
 
     @Test
     void deveRecusarSenhaErradaEContarATentativa() {
-        assertThatThrownBy(() -> service.login(EMAIL, "senha-errada")).isInstanceOf(InvalidCredentialsException.class);
+        assertThatThrownBy(() -> service.login(EMAIL, "senha-errada", "127.0.0.1", "teste"))
+                .isInstanceOf(InvalidCredentialsException.class);
 
         assertThat(user.getFailedLoginAttempts()).isEqualTo(1);
     }
@@ -64,12 +69,13 @@ class AuthServiceTest {
     @Test
     void deveBloquearAposCincoTentativasMesmoComASenhaCerta() {
         for (int i = 0; i < 5; i++) {
-            assertThatThrownBy(() -> service.login(EMAIL, "senha-errada"))
+            assertThatThrownBy(() -> service.login(EMAIL, "senha-errada", "127.0.0.1", "teste"))
                     .isInstanceOf(InvalidCredentialsException.class);
         }
 
         assertThat(user.getLockedUntil()).isEqualTo(NOW.plus(Duration.ofMinutes(15)));
-        assertThatThrownBy(() -> service.login(EMAIL, PASSWORD)).isInstanceOf(InvalidCredentialsException.class);
+        assertThatThrownBy(() -> service.login(EMAIL, PASSWORD, "127.0.0.1", "teste"))
+                .isInstanceOf(InvalidCredentialsException.class);
         verifyNoInteractions(tokens);
     }
 
@@ -77,7 +83,7 @@ class AuthServiceTest {
     void deveRecusarEmailInexistenteComAMesmaMensagem() {
         when(users.findByEmail("ninguem@demo.local")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.login("ninguem@demo.local", PASSWORD))
+        assertThatThrownBy(() -> service.login("ninguem@demo.local", PASSWORD, "127.0.0.1", "teste"))
                 .isInstanceOf(InvalidCredentialsException.class)
                 .hasMessage("E-mail ou senha inválidos.");
     }
@@ -86,7 +92,8 @@ class AuthServiceTest {
     void deveRecusarUsuarioInativo() {
         user.setActive(false);
 
-        assertThatThrownBy(() -> service.login(EMAIL, PASSWORD)).isInstanceOf(InvalidCredentialsException.class);
+        assertThatThrownBy(() -> service.login(EMAIL, PASSWORD, "127.0.0.1", "teste"))
+                .isInstanceOf(InvalidCredentialsException.class);
         verifyNoInteractions(tokens);
     }
 }

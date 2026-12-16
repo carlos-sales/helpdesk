@@ -106,4 +106,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setTitle("Credenciais inválidas");
         return problem;
     }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    ProblemDetail handleInvalidRefreshToken(InvalidRefreshTokenException ex) {
+        ProblemDetail problem =
+                ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Sua sessão expirou. Faça login novamente.");
+        problem.setTitle("Sessão expirada");
+        return problem;
+    }
 }
