@@ -37,3 +37,7 @@ app:
     issuer: helpdesk
     access-token-ttl: 15m
     refresh-token-ttl: 7d
+  rate-limit:
+    auth:
+      capacity: 10      # tentativas por IP
+      period: 1m        # em quanto tempo o balde enche de novo

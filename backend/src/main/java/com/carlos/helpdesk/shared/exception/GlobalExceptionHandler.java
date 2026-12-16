@@ -114,4 +114,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setTitle("Sessão expirada");
         return problem;
     }
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    ProblemDetail handleTooManyRequests(TooManyRequestsException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.TOO_MANY_REQUESTS,
+                "Muitas tentativas. Aguarde %d segundos e tente novamente.".formatted(ex.getRetryAfterSeconds()));
+        problem.setTitle("Muitas requisições");
+        return problem;
+    }
 }

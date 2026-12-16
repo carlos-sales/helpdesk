@@ -2,3 +2,6 @@ app:
   jwt:
     public-key: classpath:certs/test-public.pem
     private-key: classpath:certs/test-private.pem
+  rate-limit:
+    auth:
+      capacity: 1000    # os testes fazem muitos logins seguidos do mesmo "IP"
