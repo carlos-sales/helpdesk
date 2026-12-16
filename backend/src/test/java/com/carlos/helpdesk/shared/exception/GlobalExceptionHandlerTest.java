@@ -25,7 +25,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.*;
 
-@WebMvcTest // Sobe o contexto do Spring Boot para testes de integração focados em MVC
+@WebMvcTest(
+        controllers =
+                GlobalExceptionHandlerTest.TestController
+                        .class) // Sobe o contexto do Spring Boot para testes de integração focados em MVC
 @Import({SecurityConfig.class, GlobalExceptionHandlerTest.TestController.class})
 class GlobalExceptionHandlerTest {
 

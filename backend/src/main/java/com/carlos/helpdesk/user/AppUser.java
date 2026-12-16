@@ -2,6 +2,7 @@ package com.carlos.helpdesk.user;
 
 import com.carlos.helpdesk.organization.Organization;
 import jakarta.persistence.*;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.UUID;
@@ -105,5 +106,23 @@ public class AppUser {
     @Override
     public int hashCode() {
         return AppUser.class.hashCode();
+    }
+
+    public boolean isLocked(Instant now) {
+        return lockedUntil != null && lockedUntil.isAfter(now);
+    }
+
+    public void registerFailedLogin(Instant now, int maxAttempts, Duration lockDuration) {
+        failedLoginAttempts++;
+        if (failedLoginAttempts >= maxAttempts) {
+            lockedUntil = now.plus(lockDuration);
+            failedLoginAttempts = 0;
+        }
+    }
+
+    public void registerSuccessfulLogin(Instant now) {
+        failedLoginAttempts = 0;
+        lockedUntil = null;
+        lastLoginAt = now;
     }
 }
