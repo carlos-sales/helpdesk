@@ -12,8 +12,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+@ActiveProfiles("test")
 @SpringBootTest // Sobe o contexto do Spring Boot para testes de integração
 @Import(TestcontainersConfiguration.class) // Importa a configuração que sobe o container postgres:18
 @Transactional // Cada teste roda numa transação que é desfeita no fim

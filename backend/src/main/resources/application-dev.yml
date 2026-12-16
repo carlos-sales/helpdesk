@@ -24,3 +24,10 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+
+app:
+  jwt:
+    public-key: file:certs/public.pem
+    private-key: file:certs/private.pem
+  cors:
+    allowed-origins: http://localhost:4200

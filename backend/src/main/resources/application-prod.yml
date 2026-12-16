@@ -9,3 +9,9 @@ logging:
     format:
       console: ecs               # logs em JSON, que o provedor consegue pesquisar
 
+app:
+  jwt:
+    public-key: file:${JWT_PUBLIC_KEY_PATH}
+    private-key: file:${JWT_PRIVATE_KEY_PATH}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}

@@ -102,19 +102,46 @@
 			<scope>test</scope>
 		</dependency>
 
-    <!-- Swagger UI e contrato OpenAPI em /v3/api-docs -->
+		<!-- Swagger UI e contrato OpenAPI em /v3/api-docs -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>${springdoc.version}</version>
+		</dependency>
+
+		<!-- Anotações do MapStruct (@Mapper) usadas no seu código -->
+		<dependency>
+			<groupId>org.mapstruct</groupId>
+			<artifactId>mapstruct</artifactId>
+			<version>${mapstruct.version}</version>
+		</dependency>
+
+		<!-- Filtros de segurança, CORS e @PreAuthorize -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+
+		<!-- Valida JWT nas requisições; inclui o Nimbus, que também assina tokens -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+		</dependency>
+
+		<!-- Segurança nas fatias de teste (@WebMvcTest) + utilitários como jwt() -->
     <dependency>
-        <groupId>org.springdoc</groupId>
-        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-        <version>${springdoc.version}</version>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-security-test</artifactId>
+        <scope>test</scope>
     </dependency>
 
-    <!-- Anotações do MapStruct (@Mapper) usadas no seu código -->
+    <!-- Gera os metadados das suas propriedades (app.*): autocompletar e fim do aviso no editor -->
     <dependency>
-        <groupId>org.mapstruct</groupId>
-        <artifactId>mapstruct</artifactId>
-        <version>${mapstruct.version}</version>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-configuration-processor</artifactId>
+        <optional>true</optional>
     </dependency>
+
 	</dependencies>
 
 	<build>
@@ -180,6 +207,11 @@
                   <groupId>org.projectlombok</groupId>
                   <artifactId>lombok-mapstruct-binding</artifactId>
                   <version>${lombok-mapstruct-binding.version}</version>
+              </path>
+              <path>
+                  <groupId>org.springframework.boot</groupId>
+                  <artifactId>spring-boot-configuration-processor</artifactId>
+                  <version>${project.parent.version}</version>
               </path>
           </annotationProcessorPaths>
       </configuration>
