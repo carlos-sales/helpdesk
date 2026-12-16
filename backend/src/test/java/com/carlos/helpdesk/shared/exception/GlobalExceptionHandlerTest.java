@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -57,6 +58,12 @@ class GlobalExceptionHandlerTest {
 
         @PostMapping("/validation")
         void validation(@Valid @RequestBody Payload payload) {}
+
+        // dentro do TestController
+        @GetMapping("/forbidden")
+        void forbidden() {
+            throw new AccessDeniedException("sem permissão");
+        }
     }
 
     @Test
@@ -70,7 +77,10 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void deveExigirAutenticacao() throws Exception {
-        mvc.perform(get("/test-errors/not-found")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/test-errors/not-found"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().exists("WWW-Authenticate"))
+                .andExpect(jsonPath("$.title").value("Não autenticado"));
     }
 
     @Test
@@ -129,5 +139,13 @@ class GlobalExceptionHandlerTest {
     void deveDescartarRequestIdComCaracteresProibidos() throws Exception {
         mvc.perform(get("/test-errors/not-found").header("X-Request-Id", "<script>"))
                 .andExpect(header().string("X-Request-Id", not("<script>")));
+    }
+
+    @Test
+    void deveResponder403ComProblemDetail() throws Exception {
+        mvc.perform(get("/test-errors/forbidden").with(jwt()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.title").value("Acesso negado"))
+                .andExpect(jsonPath("$.detail", not(containsString("sem permissão"))));
     }
 }
