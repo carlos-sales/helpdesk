@@ -155,4 +155,64 @@ class UserControllerIT {
                                 """))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void deveEditarUsuarioComoAdmin() throws Exception {
+        mvc.perform(put("/api/v1/users/" + admin.getId())
+                        .with(as(admin, "USER_MANAGE"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Ana Silva", "jobTitle": "Gerente", "phone": "11999990000"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Ana Silva"))
+                .andExpect(jsonPath("$.jobTitle").value("Gerente"));
+    }
+
+    @Test
+    void deveDesativarOutroUsuarioEImpedirOLogin() throws Exception {
+        AppUser bruno =
+                users.save(new AppUser(org, "Bruno", "bruno@users.com", encoder.encode("Senha@12345"), Instant.now()));
+
+        mvc.perform(patch("/api/v1/users/" + bruno.getId() + "/status")
+                        .with(as(admin, "USER_MANAGE"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"active": false}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active").value(false));
+
+        // Desativado, o Bruno não consegue mais entrar
+        mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "bruno@users.com", "password": "Senha@12345"}
+                                """))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deveLerEEditarOProprioPerfilSemPermissaoEspecial() throws Exception {
+        mvc.perform(get("/api/v1/me").with(as(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("admin@users.com"));
+
+        mvc.perform(put("/api/v1/me")
+                        .with(as(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Admin Renomeado", "jobTitle": "Coordenador"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Admin Renomeado"));
+    }
+
+    @Test
+    void deveDetalharUsuarioDaPropriaOrganizacao() throws Exception {
+        mvc.perform(get("/api/v1/users/" + admin.getId()).with(as(admin, "USER_MANAGE")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(admin.getId().toString()))
+                .andExpect(jsonPath("$.name").value("Admin"));
+    }
 }
