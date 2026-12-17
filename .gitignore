@@ -18,3 +18,6 @@ get-docker.sh
 00-comandos-uteis.md
 00-info-uteis.md
 *.log
+
+# chaves de desenvolvimento (as de teste ficam em src/test/resources e são versionadas)
+backend/certs/
