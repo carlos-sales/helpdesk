@@ -5,3 +5,5 @@ app:
   rate-limit:
     auth:
       capacity: 1000    # os testes fazem muitos logins seguidos do mesmo "IP"
+  password-reset:
+    link-base-url: http://localhost:4200/redefinir-senha

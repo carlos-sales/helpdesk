@@ -31,3 +31,5 @@ app:
     private-key: file:certs/private.pem
   cors:
     allowed-origins: http://localhost:4200
+  password-reset:
+    link-base-url: http://localhost:4200/redefinir-senha

@@ -123,4 +123,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setTitle("Muitas requisições");
         return problem;
     }
+
+    @ExceptionHandler(InvalidResetTokenException.class)
+    ProblemDetail handleInvalidResetToken(InvalidResetTokenException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, "O link de redefinição é inválido ou expirou. Solicite um novo.");
+        problem.setTitle("Link inválido");
+        return problem;
+    }
 }

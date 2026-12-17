@@ -1,7 +1,9 @@
 package com.carlos.helpdesk.auth;
 
+import com.carlos.helpdesk.auth.dto.ForgotPasswordRequest;
 import com.carlos.helpdesk.auth.dto.LoginRequest;
 import com.carlos.helpdesk.auth.dto.LoginResponse;
+import com.carlos.helpdesk.auth.dto.ResetPasswordRequest;
 import com.carlos.helpdesk.shared.exception.InvalidRefreshTokenException;
 import com.carlos.helpdesk.shared.security.JwtProperties;
 import com.carlos.helpdesk.shared.security.OriginValidator;
@@ -28,6 +30,7 @@ public class AuthController {
     private final AuthService authService;
     private final JwtProperties jwtProperties;
     private final OriginValidator originValidator;
+    private final PasswordResetService passwordResetService;
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
@@ -56,6 +59,18 @@ public class AuthController {
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, refreshCookie("", Duration.ZERO).toString())
                 .build();
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        passwordResetService.requestReset(request.email());
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        passwordResetService.resetPassword(request.token(), request.newPassword());
+        return ResponseEntity.noContent().build();
     }
 
     private ResponseEntity<LoginResponse> withRefreshCookie(AuthService.AuthResult result) {

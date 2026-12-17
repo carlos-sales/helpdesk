@@ -125,4 +125,9 @@ public class AppUser {
         lockedUntil = null;
         lastLoginAt = now;
     }
+
+    public void clearLoginLock() {
+        failedLoginAttempts = 0;
+        lockedUntil = null;
+    }
 }

@@ -130,31 +130,37 @@
 		</dependency>
 
 		<!-- Segurança nas fatias de teste (@WebMvcTest) + utilitários como jwt() -->
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-security-test</artifactId>
-        <scope>test</scope>
-    </dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-test</artifactId>
+			<scope>test</scope>
+		</dependency>
 
-    <!-- Gera os metadados das suas propriedades (app.*): autocompletar e fim do aviso no editor -->
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-configuration-processor</artifactId>
-        <optional>true</optional>
-    </dependency>
+		<!-- Gera os metadados das suas propriedades (app.*): autocompletar e fim do aviso no editor -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-configuration-processor</artifactId>
+			<optional>true</optional>
+		</dependency>
 
-    <!-- Limite de requisições (algoritmo do balde de fichas) -->
-    <dependency>
-        <groupId>com.bucket4j</groupId>
-        <artifactId>bucket4j_jdk17-core</artifactId>
-        <version>${bucket4j.version}</version>
-    </dependency>
+		<!-- Limite de requisições (algoritmo do balde de fichas) -->
+		<dependency>
+			<groupId>com.bucket4j</groupId>
+			<artifactId>bucket4j_jdk17-core</artifactId>
+			<version>${bucket4j.version}</version>
+		</dependency>
 
-    <!-- Cache em memória com expiração: guarda um balde por IP sem crescer para sempre -->
-    <dependency>
-        <groupId>com.github.ben-manes.caffeine</groupId>
-        <artifactId>caffeine</artifactId>
-    </dependency>
+		<!-- Cache em memória com expiração: guarda um balde por IP sem crescer para sempre -->
+		<dependency>
+			<groupId>com.github.ben-manes.caffeine</groupId>
+			<artifactId>caffeine</artifactId>
+		</dependency>
+
+		<!-- Envio de e-mail por SMTP -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
 
 	</dependencies>
 

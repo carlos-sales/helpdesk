@@ -15,6 +15,9 @@ spring:
   web:
     error:
       include-stacktrace: never    # tira o rastro da resposta HTTP.
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
 
 management:
   endpoints:
@@ -41,3 +44,6 @@ app:
     auth:
       capacity: 10      # tentativas por IP
       period: 1m        # em quanto tempo o balde enche de novo
+  password-reset:
+    token-ttl: 30m
+    mail-from: "HelpDesk <no-reply@helpdesk.local>"

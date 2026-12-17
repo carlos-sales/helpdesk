@@ -15,6 +15,8 @@ app:
     private-key: file:${JWT_PRIVATE_KEY_PATH}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  password-reset:
+    link-base-url: ${FRONTEND_URL}/redefinir-senha
 
 server:
   forward-headers-strategy: framework
