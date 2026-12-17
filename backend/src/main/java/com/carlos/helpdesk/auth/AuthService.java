@@ -82,8 +82,9 @@ public class AuthService {
         RefreshTokenService.Rotation rotation = refreshTokens.rotate(rawRefreshToken, ip, userAgent);
         AppUser user = rotation.user();
 
-        // Usuário desativado ou bloqueado depois do login: a sessão acaba aqui
-        if (!user.isActive() || user.isLocked(Instant.now(clock))) {
+        // Usuário desativado depois do login: a sessão acaba aqui.
+        // O bloqueio por senha errada NÃO derruba sessões já abertas: ele só impede novos logins.
+        if (!user.isActive()) {
             refreshTokens.revokeAllForUser(user.getId());
             throw new InvalidRefreshTokenException();
         }

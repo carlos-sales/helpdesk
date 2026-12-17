@@ -46,7 +46,7 @@ public class PasswordResetService {
         AppUser user = users.getReferenceById(userId);
         String rawToken = SecureTokens.newToken();
         resetTokens.save(new PasswordResetToken(user, SecureTokens.sha256(rawToken), now.plus(props.tokenTtl())));
-        notifier.sendResetLink(user, props.linkBaseUrl() + "?token=" + rawToken);
+        notifier.sendResetLink(user.getEmail(), user.getName(), props.linkBaseUrl() + "?token=" + rawToken);
     }
 
     @Transactional

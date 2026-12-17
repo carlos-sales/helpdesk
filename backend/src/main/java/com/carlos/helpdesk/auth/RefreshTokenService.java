@@ -36,7 +36,7 @@ public class RefreshTokenService {
     public Rotation rotate(String rawToken, String ip, String userAgent) {
         Instant now = Instant.now(clock);
         RefreshToken current = repository
-                .findByTokenHash(SecureTokens.sha256(rawToken))
+                .findByTokenHashForUpdate(SecureTokens.sha256(rawToken))
                 .orElseThrow(InvalidRefreshTokenException::new);
 
         if (current.isRevoked()) {

@@ -19,4 +19,4 @@ app:
     link-base-url: ${FRONTEND_URL}/redefinir-senha
 
 server:
-  forward-headers-strategy: framework
+  forward-headers-strategy: native   # Tomcat RemoteIpValve: confia só nos proxies internos

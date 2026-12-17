@@ -66,7 +66,7 @@ class PasswordResetFlowIT {
                 .andExpect(status().isAccepted());
 
         ArgumentCaptor<String> link = ArgumentCaptor.forClass(String.class);
-        verify(notifier).sendResetLink(any(), link.capture());
+        verify(notifier).sendResetLink(any(), any(), link.capture());
         return link.getValue().substring(link.getValue().indexOf("token=") + "token=".length());
     }
 
