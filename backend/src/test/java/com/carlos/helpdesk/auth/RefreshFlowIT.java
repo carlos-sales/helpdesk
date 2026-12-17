@@ -123,4 +123,20 @@ class RefreshFlowIT {
                         .cookie(new Cookie("refresh_token", token)))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void bloqueioPorSenhaErradaNaoDeveDerrubarSessaoAberta() throws Exception {
+        String token = login();
+
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/v1/auth/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"email": "ana@refresh.com", "password": "errada"}
+                                    """))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        refresh(token); // o auxiliar já exige 200
+    }
 }

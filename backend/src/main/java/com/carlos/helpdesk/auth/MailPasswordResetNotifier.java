@@ -21,7 +21,7 @@ public class MailPasswordResetNotifier implements PasswordResetNotifier {
     public void sendResetLink(String to, String name, String link) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(props.mailFrom());
-        message.setTo(name);
+        message.setTo(to);
         message.setSubject("HelpDesk: redefinição de senha");
         message.setText("""
                 Olá, %s.
